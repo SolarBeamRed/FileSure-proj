@@ -14,8 +14,12 @@ export type ErrorCode =
   | 'wrong-segment-length'
   | 'unexpected-character'
   | 'invalid-listing-status'
-  | 'invalid-year'
-  | 'misplaced-hyphen';
+  | 'misplaced-hyphen'
+  // Raised for a line in a list, before or instead of a specific parser.
+  | 'unrecognised'
+  | 'other-identifier'
+  | 'multiple-identifiers'
+  | 'extra-text';
 
 export interface ParseError {
   readonly code: ErrorCode;
@@ -29,7 +33,9 @@ export type WarningCode =
   | 'unrecognised-registrar-code'
   | 'unconfirmed-registrar-code'
   | 'unrecognised-company-type'
-  | 'placeholder-year';
+  | 'placeholder-year'
+  | 'future-year'
+  | 'very-early-year';
 
 export interface ParseWarning {
   readonly code: WarningCode;

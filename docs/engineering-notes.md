@@ -126,42 +126,59 @@ Agreed and built:
 
 Choices made while building (open to change):
 
-7. **Year** outside 1850 to the current year is an error. "Current" uses India time, which
-   reaches the new year 5.5 hours before UTC.
-8. **Year `9999` is a warning**, because 56 dataset records carry it as a placeholder.
+7. **An odd year is always a warning, never an error.** Any four digits fit the format.
+   This replaces an earlier rule that rejected years before 1850 or in the future. That rule
+   was wrong twice: `U85110KA2205PTC037558` is a real MCA record with an impossible year, and
+   the 1850 cut-off had no source. Warnings now cover future years ("now" uses India time,
+   5.5 hours ahead of UTC) and years before 1857, the oldest in the dataset.
+8. **Year `9999` has its own warning**, because 56 dataset records carry it as a placeholder.
 9. **An LLPIN without its hyphen is accepted** and the hyphen added. A hyphen in the wrong
    place is an error with a suggestion, since it hints at a typing mistake.
 10. **`SK` (Sikkim) decodes with a warning** until a real example is found.
 11. **When the length is wrong, errors name the part that is short or long**, not just the total.
 
+List layer (`src/domain/list`):
+
+12. **Try the parsers first, guess second.** If a parser accepts the line, that settles the
+    type. The formats have different lengths, so both can never accept the same line. Only a
+    faulty line goes to `detectKind`, which decides whose error message is most relevant.
+13. **Line numbers count blank lines**, so they match the pasted text. Blank lines give no entry.
+14. **Duplicates compare cleaned values** and always point to the first occurrence. Repeated
+    invalid lines are flagged too, because one fix applies to all of them.
+15. **An identifier among other text is an error with a suggestion** (`1. L13100...`,
+    `CIN: ...`, a trailing comma). It is not extracted silently.
+16. **GSTIN, PAN and FCRN shapes are named in the error.** They are common in the same
+    spreadsheets. GSTIN and PAN patterns are from general knowledge, not researched here; they
+    only affect the wording for a line that is already invalid.
+
 Proposed, not built:
 
-12. **No backend.** Client lists stay in the browser. MCA verification would need a server
+17. **No backend.** Client lists stay in the browser. MCA verification would need a server
     and a data provider.
-13. **Duplicates** compare normalised values. The first counts; later ones point to its line.
-14. **Large input**: parse everything, render in pages. Add a worker only if measurement
-    shows a need.
-15. **CSV export** must neutralise cells starting with `=`, `+`, `-` or `@`.
+18. **Large input**: render in pages. Add a worker only if measurement shows a need.
+19. **CSV export** must neutralise cells starting with `=`, `+`, `-` or `@`.
 
 ### Check against real data
 
-The CIN parser was run once over the dataset (source A), 1,459,065 values that are 21
-characters long and start with L or U:
+The dataset (source A) was run through `parseList`, 1,459,065 values that are 21
+characters long and start with L or U. All were identified as CINs, with no duplicates:
 
 | Result | Count |
 |---|---|
-| Valid format | 1,459,007 |
+| Valid format | 1,459,009 |
 | ...of which unrecognised company type | 6 |
 | ...of which placeholder year | 56 |
+| ...of which future year | 2 |
 | ...of which unrecognised registrar code | 0 |
-| Invalid | 58 |
+| Invalid | 56 |
 
 The rejected values sampled were corrupt records, such as `U2001DDL1995PTC067683` (`D` in the
-industry code) and `U85110KA2205PTC037558` (year 2205). So **a genuine MCA record can fail the
+industry code). So **a genuine MCA record can fail the
 format check**; messages must describe the text, not claim the company is fake.
 
-Speed was about 5 microseconds per CIN, so 10,000 lines should parse in well under a second
-on similar hardware. Rendering, not parsing, will be the limit.
+Measured in Node on the development container, `parseList` takes about 0.1 s for 10,000 real
+CINs and 0.3 s for 10,000 lines of ordinary text (1.0 s before short words were skipped).
+Phones will be slower. Not yet measured in a browser.
 
 The run covers 2015 and earlier only. It is not part of the test suite: the dataset is 478 MB
 and is not in this repository.

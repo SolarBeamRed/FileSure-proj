@@ -6,9 +6,8 @@ Users: chartered accountants, lawyers and business owners, often on a phone.
 
 ## Status
 
-**Phase 1: CIN and LLPIN parsers are built and tested. There is no frontend yet.**
-Do not start the frontend until the user asks. Not built: detecting which type a line
-is, multi-line input and duplicates. Items marked _proposed_ below are not agreed.
+**Phase 2: the parsers and the list layer are built and tested. There is no frontend yet.**
+Do not start the frontend until the user asks. Items marked _proposed_ below are not agreed.
 Update this section when the phase changes.
 
 ## Commands
@@ -19,6 +18,9 @@ Update this section when the phase changes.
 ## Layout
 
 - `src/domain/parseCin.ts`, `parseLlpin.ts`: the parsers
+- `src/domain/list/parseList.ts`: pasted text in, one entry per line out (type, line number,
+  result, duplicates). The UI should call this, not the parsers
+- `src/domain/list/detectKind.ts`: guesses the type of a faulty line
 - `src/domain/segments.ts`: shared layout checks and error wording
 - `src/domain/clean.ts`: harmless input clean-up
 - `src/domain/reference/`: registrar and company type codes, data only
@@ -39,6 +41,7 @@ Update this section when the phase changes.
 - Characters 7-8 are a registrar code, not a state code. One state can have several
   (Maharashtra: MH, PN, MR, ME). They are not postal, vehicle or GST codes.
 - An unrecognised registrar or company type code is a warning, never an error.
+- An odd year is a warning, never an error. Real records contain impossible years.
 - Show industry codes as raw digits. Do not translate them.
 - Do not reject code + year combinations. Conversions keep the original year, so
   an OPC dated 1994 is real.

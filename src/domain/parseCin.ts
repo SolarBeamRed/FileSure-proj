@@ -13,8 +13,8 @@ const SEGMENTS: readonly Segment[] = [
   { name: 'registration number', kind: 'digit', length: 6 },
 ];
 
-/** India's first companies legislation dates from 1850. */
-const EARLIEST_YEAR = 1850;
+/** The oldest year in the government dataset. Earlier ones are only worth a second look. */
+const OLDEST_YEAR_SEEN = 1857;
 /** Used in some real, very old records whose year was not captured. */
 const PLACEHOLDER_YEAR = 9999;
 
@@ -24,7 +24,7 @@ export interface CinParts {
   readonly industryCode: string;
   /** `details` is null when the code is not recognised. */
   readonly registrar: { readonly code: string; readonly details: RegistrarCode | null };
-  /** Null when the CIN carries the 9999 placeholder. */
+  /** As written, even if unlikely. Null when the CIN carries the 9999 placeholder. */
   readonly incorporationYear: number | null;
   /** `name` is null when the code is not recognised. */
   readonly companyType: { readonly code: string; readonly name: string | null };
@@ -32,7 +32,7 @@ export interface CinParts {
 }
 
 export interface ParseCinOptions {
-  /** Latest acceptable year. Defaults to the current year in India. */
+  /** Later years get a warning. Defaults to the current year in India. */
   readonly currentYear?: number;
 }
 
@@ -66,27 +66,13 @@ export function parseCin(input: string, options: ParseCinOptions = {}): ParseRes
   const typeCode = value.slice(12, 15);
   const registrationNumber = value.slice(15);
 
-  const errors: ParseError[] = [];
   if (listingLetter !== 'L' && listingLetter !== 'U') {
-    errors.push({
+    return invalid({
       code: 'invalid-listing-status',
       message: `A CIN starts with L (listed) or U (unlisted), but this starts with "${listingLetter}".`,
       position: 1,
     });
   }
-  const currentYear = options.currentYear ?? currentYearInIndia();
-  if (year !== PLACEHOLDER_YEAR && (year < EARLIEST_YEAR || year > currentYear)) {
-    errors.push({
-      code: 'invalid-year',
-      message:
-        year > currentYear
-          ? `Year of incorporation ${year} is in the future.`
-          : `Year of incorporation ${value.slice(8, 12)} is before ${EARLIEST_YEAR}, when company registration began in India.`,
-      position: 9,
-    });
-  }
-  const [firstError, ...otherErrors] = errors;
-  if (firstError) return invalid(firstError, otherErrors);
 
   // Codes and years are deliberately not cross-checked: conversions keep the original
   // year, so a One Person Company from 1994 is genuine.
@@ -111,12 +97,8 @@ export function parseCin(input: string, options: ParseCinOptions = {}): ParseRes
       message: `"${typeCode}" is not a company type code we recognise. It may be a typing error or a newer code.`,
     });
   }
-  if (year === PLACEHOLDER_YEAR) {
-    warnings.push({
-      code: 'placeholder-year',
-      message: 'The year is 9999, a placeholder found in some old records. The real year is not in this CIN.',
-    });
-  }
+  const yearWarning = checkYear(year, options.currentYear ?? currentYearInIndia());
+  if (yearWarning) warnings.push(yearWarning);
 
   return {
     status: 'valid',
@@ -133,6 +115,33 @@ export function parseCin(input: string, options: ParseCinOptions = {}): ParseRes
     },
     warnings,
   };
+}
+
+/**
+ * An odd year never makes a CIN invalid. Any four digits fit the format, and real
+ * records contain years such as 2205.
+ */
+function checkYear(year: number, currentYear: number): ParseWarning | undefined {
+  if (year === PLACEHOLDER_YEAR) {
+    return {
+      code: 'placeholder-year',
+      message: 'The year is 9999, a placeholder found in some old records. The real year is not in this CIN.',
+    };
+  }
+  const written = String(year).padStart(4, '0');
+  if (year > currentYear) {
+    return {
+      code: 'future-year',
+      message: `The year of incorporation, ${written}, is in the future. Check it for a typing error.`,
+    };
+  }
+  if (year < OLDEST_YEAR_SEEN) {
+    return {
+      code: 'very-early-year',
+      message: `The year of incorporation, ${written}, is earlier than any we have seen (${OLDEST_YEAR_SEEN}). Check it for a typing error.`,
+    };
+  }
+  return undefined;
 }
 
 /** Suggests a look-alike fix only if the result is valid and raises no doubts itself. */

@@ -111,16 +111,21 @@ describe('years', () => {
     expect(valid(cin).parts.incorporationYear).toBeNull();
   });
 
-  it('accepts the current year and rejects the next one', () => {
-    expect(parseCin('U72200KA2026PTC012345', OPTIONS).status).toBe('valid');
-    expect(invalid('U72200KA2027PTC012345').errors).toMatchObject([
-      { code: 'invalid-year', position: 9, message: 'Year of incorporation 2027 is in the future.' },
-    ]);
+  it('warns about a future year, but not the current one', () => {
+    expect(warningCodes('U72200KA2026PTC012345')).toEqual([]);
+    expect(warningCodes('U72200KA2027PTC012345')).toEqual(['future-year']);
   });
 
-  it('accepts 1850 and rejects 1849', () => {
-    expect(parseCin('U72200WB1850PLC000001', OPTIONS).status).toBe('valid');
-    expect(invalid('U72200WB1849PLC000001').errors).toMatchObject([{ code: 'invalid-year' }]);
+  it('keeps an impossible year found in a real record, with a warning', () => {
+    const cin = 'U85110KA2205PTC037558';
+    expect(warningCodes(cin)).toEqual(['future-year']);
+    expect(valid(cin).parts.incorporationYear).toBe(2205);
+  });
+
+  it('warns about a year before the oldest one seen', () => {
+    expect(warningCodes('U72200WB1857PLC000001')).toEqual([]);
+    expect(warningCodes('U72200WB1856PLC000001')).toEqual(['very-early-year']);
+    expect(valid('U72200WB0201PLC000001').warnings[0]?.message).toContain('0201');
   });
 
   it("uses India's date, which reaches the new year before UTC", () => {
@@ -196,10 +201,9 @@ describe('errors', () => {
     expect(messages('U72200K\u04102010PTC096843')[0]).toContain('not an English letter');
   });
 
-  it('reports a bad first letter and a bad year together', () => {
-    expect(invalid('X72200KA2099PTC096843').errors.map((e) => e.code)).toEqual([
-      'invalid-listing-status',
-      'invalid-year',
+  it('rejects a first letter other than L or U', () => {
+    expect(invalid('X72200KA2010PTC096843').errors).toMatchObject([
+      { code: 'invalid-listing-status', position: 1 },
     ]);
   });
 
