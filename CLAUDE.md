@@ -13,7 +13,7 @@ Update this section when the phase changes.
 
 ## Submission needs
 
-Live public site (Vercel or Netlify), public repository, unedited chat exports in `ai-chats/`
+Live public site (Netlify), public repository, unedited chat exports in `ai-chats/`
 with share links, and a 5-10 minute video. The user makes the exports and the video.
 Scored on AI steering 35, architecture 20, functionality 20, presentation 15, design 10.
 
