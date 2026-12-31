@@ -6,9 +6,22 @@ Users: chartered accountants, lawyers and business owners, often on a phone.
 
 ## Status
 
-**Phase 0: research and planning. No application code yet.**
-Do not scaffold or implement until the user has agreed the approach. Items marked
-_proposed_ below are not agreed. Update this section when the phase changes.
+**Phase 1: CIN and LLPIN parsers are built and tested. There is no frontend yet.**
+Do not start the frontend until the user asks. Not built: detecting which type a line
+is, multi-line input and duplicates. Items marked _proposed_ below are not agreed.
+Update this section when the phase changes.
+
+## Commands
+
+- `npm test`: run all tests once
+- `npm run typecheck`: check types (Vitest does not)
+
+## Layout
+
+- `src/domain/parseCin.ts`, `parseLlpin.ts`: the parsers
+- `src/domain/segments.ts`: shared layout checks and error wording
+- `src/domain/clean.ts`: harmless input clean-up
+- `src/domain/reference/`: registrar and company type codes, data only
 
 ## Read first
 
@@ -23,8 +36,10 @@ _proposed_ below are not agreed. Update this section when the phase changes.
   engineering notes. If evidence is missing, leave the code out and say so.
 - `FLC` = public subsidiary of a foreign company. Many blogs say "Financial Lease
   Company"; government data contradicts them.
-- One state can have several codes (Maharashtra: MH, PN, MR, ME). They are
-  registrar codes, not postal, vehicle or GST codes.
+- Characters 7-8 are a registrar code, not a state code. One state can have several
+  (Maharashtra: MH, PN, MR, ME). They are not postal, vehicle or GST codes.
+- An unrecognised registrar or company type code is a warning, never an error.
+- Show industry codes as raw digits. Do not translate them.
 - Do not reject code + year combinations. Conversions keep the original year, so
   an OPC dated 1994 is real.
 - An LLPIN is letters and digits only. It does not encode state, year or type.
@@ -32,14 +47,15 @@ _proposed_ below are not agreed. Update this section when the phase changes.
 ## Stack
 
 - Agreed: React, TypeScript, Vite. No backend.
-- _Proposed_: strict TypeScript, CSS Modules with design tokens, Vitest and Testing
-  Library, no UI kit, no state library.
+- In use: strict TypeScript, Vitest. React is not installed yet.
+- _Proposed_: CSS Modules with design tokens, Testing Library, no UI kit, no state library.
 
-## Conventions (_proposed_)
+## Conventions
 
 - Parsing lives in pure functions with no React imports; the UI only renders results.
 - Results are discriminated unions, not booleans plus optional fields.
-- Code tables are typed data in one file, each entry with its source.
+- Code tables are typed data in `reference/`, with evidence in the engineering notes.
+- Test with real CINs where possible, and say in the test when one is real.
 - Error messages say what is wrong, where (character position), and what was expected.
 - Every bug fix gets a regression test and an entry in the engineering notes.
 

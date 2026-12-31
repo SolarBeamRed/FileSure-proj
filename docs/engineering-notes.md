@@ -107,22 +107,64 @@ Three letters and four digits, usually written `AAB-1234`. Current series seen: 
 Letters look sequential, but do not infer a year from them.
 Foreign companies (FCRN, `F` + 5 digits) and foreign LLPs (FLLPIN, format not found) are out of scope.
 
-## 4. Proposed decisions (not yet agreed)
+## 4. Decisions
 
-1. **No backend.** Parsing needs no server, and client lists stay in the browser. MCA
-   verification would need one, plus a data provider; out of scope.
-2. **Pure parser, thin UI.** `parseLine` returns `valid | invalid`, with error codes,
-   character positions and optional notes.
-3. **Unknown state or type code is an error**, worded as "not a code we recognise".
-   Known codes cover all but 6 of 1.46m CINs in A, so a typo is far likelier than a new code.
-4. **Clean harmless noise, never guess.** Case, outer spaces, inner spaces, invisible
-   characters and dash variants are normalised and shown. `O` for `0` is suggested, not fixed.
-5. **Report every problem in a line**, not just the first.
-6. **Duplicates** compare normalised values. The first counts; later ones point to its line.
-7. **Year** must be 1850 to the current year.
-8. **Large input**: parse everything, render in pages. Add a worker only if measurement
-   shows a need. Target: 10,000 lines without visible lag.
-9. **CSV export** must neutralise cells starting with `=`, `+`, `-` or `@`.
+Agreed and built:
+
+1. **Pure parsers.** `parseCin` and `parseLlpin` in `src/domain` return `valid` or `invalid`
+   with typed errors, warnings and clean-up changes. Reference data is in `src/domain/reference`.
+2. **Characters 7-8 are a registrar code, not a state code.** Each entry has a state, an
+   optional office (e.g. PN is Maharashtra, Pune) and the strength of its evidence.
+3. **An unrecognised state or company type code is a warning.** The CIN stays valid in format.
+   This replaces the earlier proposal to treat it as an error: MCA added five codes in 2026,
+   and rejecting a new one would be wrong. The message says it may be a typo or a newer code.
+4. **Industry codes stay as raw digits**, with no meaning given.
+5. **No cross-checks between year, type and state.**
+6. **Clean harmless noise, never guess.** Case, spaces, invisible characters, full-width
+   characters and dashes are normalised and reported. A look-alike such as `O` for `0` is an
+   error with a suggestion. A CIN suggestion is offered only if it parses with no warnings.
+
+Choices made while building (open to change):
+
+7. **Year** outside 1850 to the current year is an error. "Current" uses India time, which
+   reaches the new year 5.5 hours before UTC.
+8. **Year `9999` is a warning**, because 56 dataset records carry it as a placeholder.
+9. **An LLPIN without its hyphen is accepted** and the hyphen added. A hyphen in the wrong
+   place is an error with a suggestion, since it hints at a typing mistake.
+10. **`SK` (Sikkim) decodes with a warning** until a real example is found.
+11. **When the length is wrong, errors name the part that is short or long**, not just the total.
+
+Proposed, not built:
+
+12. **No backend.** Client lists stay in the browser. MCA verification would need a server
+    and a data provider.
+13. **Duplicates** compare normalised values. The first counts; later ones point to its line.
+14. **Large input**: parse everything, render in pages. Add a worker only if measurement
+    shows a need.
+15. **CSV export** must neutralise cells starting with `=`, `+`, `-` or `@`.
+
+### Check against real data
+
+The CIN parser was run once over the dataset (source A), 1,459,065 values that are 21
+characters long and start with L or U:
+
+| Result | Count |
+|---|---|
+| Valid format | 1,459,007 |
+| ...of which unrecognised company type | 6 |
+| ...of which placeholder year | 56 |
+| ...of which unrecognised registrar code | 0 |
+| Invalid | 58 |
+
+The rejected values sampled were corrupt records, such as `U2001DDL1995PTC067683` (`D` in the
+industry code) and `U85110KA2205PTC037558` (year 2205). So **a genuine MCA record can fail the
+format check**; messages must describe the text, not claim the company is fake.
+
+Speed was about 5 microseconds per CIN, so 10,000 lines should parse in well under a second
+on similar hardware. Rendering, not parsing, will be the limit.
+
+The run covers 2015 and earlier only. It is not part of the test suite: the dataset is 478 MB
+and is not in this repository.
 
 ## 5. Open questions
 
@@ -134,4 +176,4 @@ Foreign companies (FCRN, `F` + 5 digits) and foreign LLPs (FLLPIN, format not fo
 
 | Date | Bug | Cause | Fix | Test |
 |---|---|---|---|---|
-| | None yet | | | |
+| 2026-12-31 | LLPIN error positions were one too low after the hyphen (`AAB-12O4` pointed at 6, not 7). Found in review, before commit. | Positions were counted after removing the hyphen. | Map positions back to the text as typed. | `parseLlpin.test.ts`, "counts the hyphen when giving a position" |
