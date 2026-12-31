@@ -1,0 +1,28 @@
+/* Every colour lives here, so matching a brand means editing this file only. */
+:root {
+  --ink: #14233f;
+  --ink-soft: #4c5a73;
+  --placeholder: #64718a;
+  --on-dark: #ffffff;
+  --line: #d5dce8;
+  --line-strong: #8391a9;
+  --page: #ffffff;
+  --band: #edf2fa;
+
+  --accent: #1b4fc4;
+  --accent-strong: #143d9b;
+  --accent-tint: #e6edfb;
+
+  --good: #166440;
+  --good-tint: #e3f3ea;
+  --caution: #7a4b00;
+  --caution-tint: #fdf0d2;
+  --bad: #a82218;
+  --bad-tint: #fce9e7;
+
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius: 6px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+}

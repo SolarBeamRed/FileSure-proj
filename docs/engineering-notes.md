@@ -151,12 +151,38 @@ List layer (`src/domain/list`):
     spreadsheets. GSTIN and PAN patterns are from general knowledge, not researched here; they
     only affect the wording for a line that is already invalid.
 
-Proposed, not built:
+Frontend (`src/app`, `src/components`):
 
 17. **No backend.** Client lists stay in the browser. MCA verification would need a server
     and a data provider.
-18. **Large input**: render in pages. Add a worker only if measurement shows a need.
-19. **CSV export** must neutralise cells starting with `=`, `+`, `-` or `@`.
+18. **Large input**: everything is parsed, 50 rows are shown per page, and filters and counts
+    cover the full list. The limit is 50,000 lines. No worker: see the timings below.
+19. **CSV export** puts `'` before cells starting with `=`, `+`, `-` or `@`, so Excel does not
+    run pasted text as a formula. The industry code and registration number have no column of
+    their own, because spreadsheets drop leading zeros; both are intact in "Read as".
+20. **Identifiers are never changed silently.** Rows show the text as entered, with "Read as"
+    beneath if clean-up was needed. A suggestion is applied only on a click, one line at a time,
+    with an Undo. The row and CSV keep the first text entered until the list is analysed again.
+    There is no bulk fix, at the user's request.
+21. **Results go out of date rather than updating live.** After an edit, a notice asks the user
+    to analyse again, and suggestions are disabled so they cannot hit the wrong line.
+22. **Valid + invalid = total.** "To check" and "Duplicates" are overlapping labels.
+23. **One markup for table and cards.** CSS turns rows into cards below 60rem.
+24. **Runtime dependencies**: React and two self-hosted IBM Plex fonts. Nothing else. Fonts are
+    bundled, so the page makes no third-party requests.
+25. **FileSure's site could not be used as a visual reference.** It blocks automated browsers.
+    The look follows the approved plan. All colours are in `src/styles/tokens.css`.
+
+### Browser timings
+
+Production build in headless Chromium on the development container, mixed list. The slowed
+column uses 4x CPU throttling as a rough stand-in for a phone; no real phone was tested.
+
+| Step | 5,000 lines | 50,000 lines | 5,000 slowed | 50,000 slowed |
+|---|---|---|---|---|
+| Paste | 0.1 s | 0.8 s | 0.4 s | 4.4 s |
+| Analyse | 0.2 s | 0.7 s | 0.6 s | 3.4 s |
+| Filter | under 0.1 s | 0.1 s | 0.1 s | 0.2 s |
 
 ### Check against real data
 
@@ -178,7 +204,7 @@ format check**; messages must describe the text, not claim the company is fake.
 
 Measured in Node on the development container, `parseList` takes about 0.1 s for 10,000 real
 CINs and 0.3 s for 10,000 lines of ordinary text (1.0 s before short words were skipped).
-Phones will be slower. Not yet measured in a browser.
+Browser timings are below.
 
 The run covers 2015 and earlier only. It is not part of the test suite: the dataset is 478 MB
 and is not in this repository.
@@ -194,3 +220,5 @@ and is not in this repository.
 | Date | Bug | Cause | Fix | Test |
 |---|---|---|---|---|
 | 2026-12-31 | LLPIN error positions were one too low after the hyphen (`AAB-12O4` pointed at 6, not 7). Found in review, before commit. | Positions were counted after removing the hyphen. | Map positions back to the text as typed. | `parseLlpin.test.ts`, "counts the hyphen when giving a position" |
+| 2026-12-31 | Row text ran together for screen readers ("Line 1L13100..."). Caught by tests, before commit. | Adjacent inline elements had no space between them. | Explicit spaces in `ResultRow`. | `App.test.tsx`, any test using `row()` |
+| 2026-12-31 | After accepting a suggestion, the original text was lost once the notice was dismissed. Found in review, before commit. | Only the notice held it. | Keep originals with the analysis. | `App.test.tsx`, "keeps the first text visible" |

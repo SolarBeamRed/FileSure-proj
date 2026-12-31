@@ -17,13 +17,15 @@ export type ListEntry = Identified & {
   readonly duplicateOf: number | null;
 };
 
+export const LINE_BREAK = /\r\n|[\n\r\u2028\u2029]/;
+
 /** Parses pasted text holding one CIN or LLPIN per line. Blank lines are skipped. */
 export function parseList(text: string, options: ParseCinOptions = {}): ListEntry[] {
   const currentYear = options.currentYear ?? currentYearInIndia();
   const firstLineByValue = new Map<string, number>();
   const entries: ListEntry[] = [];
 
-  for (const [index, input] of text.split(/\r\n|[\n\r\u2028\u2029]/).entries()) {
+  for (const [index, input] of text.split(LINE_BREAK).entries()) {
     const cleaned = clean(input).value;
     if (cleaned === '') continue;
 

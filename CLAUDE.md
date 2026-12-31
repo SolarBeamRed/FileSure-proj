@@ -6,17 +6,23 @@ Users: chartered accountants, lawyers and business owners, often on a phone.
 
 ## Status
 
-**Phase 2: the parsers and the list layer are built and tested. There is no frontend yet.**
-Do not start the frontend until the user asks. Items marked _proposed_ below are not agreed.
+**Phase 3: the frontend is built on top of the parsers and list layer.**
+Open: the exact assignment brief has not been seen, and the colours have not been matched
+to FileSure's site.
 Update this section when the phase changes.
 
 ## Commands
 
+- `npm run dev`: start the app locally
+- `npm run build`: typecheck and build to `dist/`
 - `npm test`: run all tests once
 - `npm run typecheck`: check types (Vitest does not)
 
 ## Layout
 
+- `src/app/`: page state (`App.tsx`), counts, CSV, single-line edits, wording helpers
+- `src/components/`: display components, each with its CSS module
+- `src/styles/tokens.css`: every colour and font
 - `src/domain/parseCin.ts`, `parseLlpin.ts`: the parsers
 - `src/domain/list/parseList.ts`: pasted text in, one entry per line out (type, line number,
   result, duplicates). The UI should call this, not the parsers
@@ -50,14 +56,15 @@ Update this section when the phase changes.
 ## Stack
 
 - Agreed: React, TypeScript, Vite. No backend.
-- In use: strict TypeScript, Vitest. React is not installed yet.
-- _Proposed_: CSS Modules with design tokens, Testing Library, no UI kit, no state library.
+- Strict TypeScript, CSS Modules with design tokens, Vitest, Testing Library.
+- No UI kit, state library or router. Do not add dependencies without a clear need.
 
 ## Conventions
 
 - Parsing lives in pure functions with no React imports; the UI only renders results.
 - Results are discriminated unions, not booleans plus optional fields.
 - Code tables are typed data in `reference/`, with evidence in the engineering notes.
+- Never change a user's identifier without a click, and keep the original visible.
 - Test with real CINs where possible, and say in the test when one is real.
 - Error messages say what is wrong, where (character position), and what was expected.
 - Every bug fix gets a regression test and an entry in the engineering notes.
