@@ -6,10 +6,16 @@ Users: chartered accountants, lawyers and business owners, often on a phone.
 
 ## Status
 
-**Phase 3: the frontend is built on top of the parsers and list layer.**
-Open: the exact assignment brief has not been seen, and the colours have not been matched
-to FileSure's site.
+**Phase 4: feature complete and reviewed against the brief. Submission stage.**
+Fix genuine bugs only; do not add features or rewrite working code.
+The brief is summarised below. Colours have not been matched to FileSure's site.
 Update this section when the phase changes.
+
+## Submission needs
+
+Live public site (Vercel or Netlify), public repository, unedited chat exports in `ai-chats/`
+with share links, and a 5-10 minute video. The user makes the exports and the video.
+Scored on AI steering 35, architecture 20, functionality 20, presentation 15, design 10.
 
 ## Commands
 

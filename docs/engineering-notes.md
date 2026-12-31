@@ -47,13 +47,13 @@ Later codes:
 | OD | Odisha | B: five 2023 CINs |
 | UT | Uttarakhand | B: nine 2023 CINs |
 | LH | Ladakh | B: four CINs, 2020-2022. `LA` was not found. |
-| TS | Telangana | B: one CIN, 2026. Switch date from TG unknown; TG still used in 2017. |
+| TS | Telangana | B: one CIN, 2026. Switch date from TG unknown; TG still used in 2022. |
 | UW | Uttar Pradesh (Noida) | B: many 2026 CINs with Noida addresses |
 | ME | Maharashtra (Nagpur) | B: several 2026 CINs with Nagpur addresses |
 | MR | Maharashtra (Navi Mumbai) | B: several 2026 CINs, Thane and Navi Mumbai |
 | DC | Delhi | B: several 2026 CINs, two with Delhi addresses |
 | WR | West Bengal (Kolkata) | B: two 2026 CINs, one with a West Bengal address |
-| SK | Sikkim | **C only**: on article lists, absent from A, no example found |
+| SK | Sikkim | **C only**: on article lists, absent from A. One search summary quoted two `SK` CINs, but separate searches for each found nothing, so it stays unconfirmed. |
 
 UW, ME, MR, DC and WR follow the registrar reorganisation that MCA announced as effective
 16 February 2026. Not found and so not mapped: LA, CG, DH, UK, TL.
@@ -87,7 +87,7 @@ look like data errors. Counts exclude Puducherry, whose file uses other column n
   The same applies to NPL. Do not cross-check type against year.
 - **TG with a pre-2014 year is normal**, as are CT and JH before 2000. Do not cross-check
   state against year.
-- **Listed + PTC exists but is rare** (26 of 9,104 listed CINs). Worth a note, never an error.
+- **Listed + PTC exists but is rare** (26 of 9,104 listed CINs), so the checker accepts it.
 - Industry code `00000` and year `9999` occur as legacy placeholders. The oldest real year is 1857.
 - 1,306 state + registration number pairs belong to more than one CIN. Not evidence of an error.
 
@@ -209,11 +209,23 @@ Browser timings are below.
 The run covers 2015 and earlier only. It is not part of the test suite: the dataset is 478 MB
 and is not in this repository.
 
+### Review against the brief
+
+| The brief asks for | Where it is |
+|---|---|
+| Several CINs and LLPINs, one per line | `parseList`, `InputPanel` |
+| Valid or invalid, with clear errors | Every row; all problems and the exact character in the details |
+| Listed or unlisted | Row and details |
+| State / ROC information | State in the row, with the registrar office where the code has its own |
+| Incorporation year, company type | Row and details |
+| LLPINs identified and validated | `detectKind`, `parseLlpin` |
+| Desktop and mobile | Table above 60rem, cards below |
+
 ## 5. Open questions
 
-- The assignment's exact wording and required features.
 - An official MCA code table to confirm section 2.
-- Evidence for `SK`; the TG to TS switch date.
+- Firm evidence for `SK`; the TG to TS switch date.
+- FileSure's own colours, which would go in `src/styles/tokens.css`.
 
 ## 6. Bug log
 
