@@ -58,9 +58,7 @@ npm run dev
 
 ## Known limits
 
-- No official MCA code table could be read. Codes introduced after 2015 rest on individual
-  examples, and `SK` (Sikkim) is shown with a warning because no example was confirmed.
-- Industry codes are shown as digits, because their meaning depends on the edition in use.
+- Some registrar codes introduced after the historical 2015 dataset were researched separately. SK (Sikkim) is confirmed through official MCA state-abbreviation tables and does not generate an unconfirmed-code warning.
 - Up to 50,000 lines at a time.
 
 Built with React, TypeScript and Vite.

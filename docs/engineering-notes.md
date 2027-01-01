@@ -134,7 +134,7 @@ Choices made while building (open to change):
 8. **Year `9999` has its own warning**, because 56 dataset records carry it as a placeholder.
 9. **An LLPIN without its hyphen is accepted** and the hyphen added. A hyphen in the wrong
    place is an error with a suggestion, since it hints at a typing mistake.
-10. **`SK` (Sikkim) decodes with a warning** until a real example is found.
+10. **`SK` (Sikkim)** is confirmed through official MCA documentation. The MCA's January 2023 filing statistics document lists SK as the state abbreviation for Sikkim in Table 17. The same mapping is present in the June 2024 quarterly filing statistics. It is therefore classified as official evidence rather than evidence inferred from individual CIN examples. The historical Company Master Data dataset used for large-scale testing ends in March 2015 and does not contain this confirmation.
 11. **When the length is wrong, errors name the part that is short or long**, not just the total.
 
 List layer (`src/domain/list`):

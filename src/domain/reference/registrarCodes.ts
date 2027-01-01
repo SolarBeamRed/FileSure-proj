@@ -12,7 +12,7 @@
  * - `examples`: seen in individual CINs issued later
  * - `articles`: only listed in secondary articles; no real CIN found
  */
-export type Evidence = 'dataset' | 'examples' | 'articles';
+export type Evidence = 'dataset' | 'examples' | 'articles' | "official";
 
 export interface RegistrarCode {
   readonly state: string;
@@ -73,5 +73,5 @@ export const REGISTRAR_CODES: ReadonlyMap<string, RegistrarCode> = new Map<strin
   ['UW', { state: 'Uttar Pradesh', office: 'Noida (Uttar Pradesh II)', evidence: 'examples' }],
   ['WR', { state: 'West Bengal', office: 'Kolkata II', evidence: 'examples' }],
 
-  ['SK', { state: 'Sikkim', evidence: 'articles' }],
+  ['SK', { state: 'Sikkim', evidence: 'official' }],
 ]);
